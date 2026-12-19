@@ -1,15 +1,32 @@
 {
   "name": "office-preview",
-  "displayName": "Office 本地预览",
-  "version": "0.3.0",
-  "description": "在 Antigravity 右侧栏直接点击预览本地 Office（PPT/Word/Excel/CSV/ODF）与单文件 HTML 网页：接管聊天链接打开为渲染视图，支持 LibreOffice 高保真分页、表格筛选与沙箱隔离 HTML 交互预览。",
-  "author": "Fidevora",
+  "displayName": "Office & HTML Local Preview",
+  "version": "0.3.1",
+  "description": "Preview local Office documents (.pptx, .docx, .xlsx, .csv, .odf) and single-file .html reports directly inside the Antigravity side pane. Supports direct in-chat click preview, LibreOffice high-fidelity rendering, interactive spreadsheet filtering, and opaque-origin sandboxed HTML preview with zero network access.",
+  "author": {
+    "name": "Fidevora",
+    "url": "https://github.com/Fidevora"
+  },
   "homepage": "https://github.com/Fidevora/office-preview-plugin",
   "repository": "https://github.com/Fidevora/office-preview-plugin",
   "logo": "assets/logo.svg",
+  "keywords": [
+    "office",
+    "pptx",
+    "docx",
+    "xlsx",
+    "csv",
+    "odf",
+    "html",
+    "preview",
+    "viewer",
+    "sandbox",
+    "local-first",
+    "privacy"
+  ],
   "suggestedPrompts": [
-    "在右侧栏预览我本地的 PPTX 演示文稿",
-    "直接打开并渲染指定的本地 HTML 报告页面",
-    "检查本机 Office 预览环境（LibreOffice / 渲染器）是否就绪"
+    "Preview a local PPTX presentation in the side pane",
+    "Open and render a local single-file HTML report safely",
+    "Check whether LibreOffice and PDF rendering tools are ready on this machine"
   ]
 }

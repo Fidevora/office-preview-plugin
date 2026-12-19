@@ -1,30 +1,63 @@
-# office-preview-plugin
+# Office & HTML Local Preview
 
-一个专为 **Google Antigravity** 设计的轻量级本地 Office 文档预览插件（基于官方 MCP Apps 协议）。
+[![License: MIT](https://img.shields.io/badge/License-MIT-D96B27.svg)](LICENSE)
+[![Release](https://img.shields.io/badge/Release-v0.3.1-2E6B30.svg)](https://github.com/Fidevora/office-preview-plugin/releases/tag/v0.3.1)
+[![MCP App](https://img.shields.io/badge/Protocol-MCP%20Apps-634E40.svg)](https://antigravity.google/docs/mcp-apps)
+[![Zero Python Deps](https://img.shields.io/badge/Python%20Deps-0%20(stdlib%20only)-2B5B84.svg)](#quick-install)
 
-解决 Antigravity 桌面端右侧栏无法直接打开 `.pptx` / `.docx` / `.xlsx` 等二进制办公文件的问题。**全程本机运行、零联网、零数据上传、服务端零第三方 Python 依赖。**
+A lightweight, **local-first, privacy-first** plugin for **Google Antigravity** (built on the official MCP Apps protocol) that lets you click and preview local **Office documents** and **single-file HTML reports** directly inside the side pane.
 
-[English Summary](#english-summary)
+**100% local · Zero uploads · Zero telemetry · Empty CSP network lock · Zero third-party Python dependencies.**
+
+[简体中文文档 (README.zh-CN.md)](README.zh-CN.md) · [Watch Full MP4 Demo (35s)](https://github.com/Fidevora/office-preview-plugin/releases/download/v0.3.1/office-preview-demo.mp4)
 
 ---
 
-## 核心特性
+## Live Demo
 
-- **支持格式**：`.pptx` / `.ppt` / `.ppsx` / `.odp` / `.docx` / `.doc` / `.odt` / `.xlsx` / `.xlsm` / `.xls` / `.ods` / `.csv` / `.tsv` / `.html` / `.htm`
-- **HTML 沙箱直点渲染**：点击聊天中的 `.html` / `.htm` 本地链接即可在右侧栏直接渲染网页（不再显示源码或需要另起本地 HTTP 服务），默认使用无同源权限的隔离 `srcdoc` 沙箱，支持一键切换「渲染网页 / 源码视图」及「JS 已开启 / 纯静态模式」，并可一键用系统浏览器打开。
-- **双引擎智能切换**
-  - **高保真页面模式**（检测到 LibreOffice 时自动启用）：将 PPT/Word/Excel 转为 PDF 并通过本机后端（macOS 原生 Swift PDFKit / Linux `pdftoppm` / PyMuPDF / pypdfium2）渲染分页图，支持缩略图导航、键盘翻页（`←`/`→`/`Space`/`Home`/`End`）、缩放与适应宽度。
-  - **快速文本/表格模式**（纯 Python 标准库，无任何额外依赖也能用）：即时提取 PPT 每页文字与备注、Word 标题/段落/表格，以及交互式 Excel/CSV 多工作表搜索筛选视图。
-- **对话框直接点击预览（`file` viewer 入口）**：自动接管 Antigravity 中点击的 `.pptx` / `.docx` / `.xlsx` / `.csv` / `.odf` 本地文件链接，直接在右侧栏打开为可视化预览页（受宿主 `antigravity-file://` 协议限制，直读单文件上限为 **10 MiB**；超过 10 MiB 的大文件仍可通过助手调用 `preview_office_file` 或在面板内「从访达选择…」无限制打开，最高支持 150 MiB）。
-- **右侧栏与独立入口**：同时注册 `aux_pane`（侧边栏 `+` 菜单打开）与 `global` 入口，自动跟随宿主浅色/深色主题。
-- **安全与隐私**：
-  - 仅接受本地绝对路径且严格校验允许的 Office 文件后缀；拒绝网络 URL 与非法字符。
-  - 全部外部命令均以参数数组形式调用（`shell=False`），无命令注入风险。
-  - 前端 UI 全部使用 `textContent` 安全渲染，CSP 禁用一切外部网络访问（`connectDomains: []` / `resourceDomains: []`）。
-  - 图片按页懒加载，避免大文件触发对话步骤 1 MiB 结果上限；缓存自动淘汰（默认 ≤20 份 / ≤250 MB）。
-- **访达原生选文件 & 一键外部打开**：macOS 支持直接从访达选择本地文件；工具栏可一键调用 Keynote / PowerPoint / Word / Excel / WPS 打开原文件进行编辑。
+> Recorded using the real bundled `ui/app.html` frontend and real `office_preview_server.py` output on clean sample files in a simulated workspace shell.
 
-## 一键安装
+![Office & HTML Local Preview Demo](assets/demo.gif)
+
+---
+
+## Why This Plugin?
+
+By default, clicking `.pptx`, `.docx`, or `.xlsx` links opens an unsupported binary notice, and clicking `.html` files shows raw source code. **Office & HTML Local Preview** registers native Antigravity `file` viewer entrypoints so everyday deliverables open cleanly rendered right inside the auxiliary side pane.
+
+- **Direct in-chat click preview** (`antigravity-file://` viewer):
+  - **Office**: `.pptx` · `.ppt` · `.ppsx` · `.odp` · `.docx` · `.doc` · `.odt` · `.xlsx` · `.xlsm` · `.xls` · `.ods` · `.csv` · `.tsv`
+  - **Web**: `.html` · `.htm`
+  - Direct-click reads are capped at **10 MiB** by the host `antigravity-file://` resource protocol. For larger files (**up to 150 MiB**), ask the agent to call `preview_office_file` or pick the file directly inside the side pane (`Choose from Finder…` on macOS).
+- **Dual-engine Office preview**:
+  - **High-fidelity rendered mode** (auto-enabled when LibreOffice is installed): converts PPT/Word/Excel to PDF and renders sharp page images via macOS native Swift PDFKit, Linux `pdftoppm`, PyMuPDF, or pypdfium2 — with slide thumbnails, keyboard navigation (`←`/`→`/`Space`/`Home`/`End`), zoom, and fit-to-width.
+  - **Instant zero-dependency fallback** (pure Python stdlib): extracts PPTX slide text & speaker notes, DOCX headings/paragraphs/tables, and an interactive multi-sheet XLSX/CSV table viewer with live search and filtering.
+- **Opaque-origin sandboxed HTML preview**:
+  - Renders single-file `.html`/`.htm` inside `<iframe sandbox="allow-scripts" referrerpolicy="no-referrer" srcdoc="...">` (no `allow-same-origin`, isolating the page from the MCP bridge).
+  - One-click toolbar switches between **Rendered view / Source view** and **JS enabled / Static (JS-off) mode**, plus **Open in default browser**.
+- **Privacy & security by default**:
+  - Empty CSP (`connectDomains: []`, `resourceDomains: []`) blocks all external network requests.
+  - Extension allowlist, symlink `realpath` checks, `shell=False` subprocess arrays only, and ZIP bomb limits (`32 MiB` per entry / `96 MiB` total).
+  - Frontend DOM built with `textContent` only; lazy per-page image loading with automatic cache pruning (`≤ 20 files` / `≤ 250 MB`).
+  - Automatic light/dark host theme matching.
+
+> **Note on UI Language**: The bundled side-pane toolbar labels are currently in Simplified Chinese while the manifest and docs are in English/Chinese. English UI localization is planned for a future release.
+
+---
+
+## Screenshots
+
+| Slide Deck (`.pptx`) | Spreadsheet Filter (`.xlsx`) | Sandboxed HTML (`.html`) |
+| :---: | :---: | :---: |
+| ![PPTX preview](assets/screenshot-pptx.png) | ![XLSX preview](assets/screenshot-xlsx.png) | ![HTML preview](assets/screenshot-html.png) |
+
+---
+
+## Quick Install
+
+No `npm install` or `pip install` is required for end users — the single-file frontend (`ui/app.html`) is pre-bundled and the backend uses Python 3.9+ stdlib only.
+
+### macOS & Linux
 
 ```bash
 git clone https://github.com/Fidevora/office-preview-plugin.git
@@ -33,60 +66,55 @@ chmod +x install.sh
 ./install.sh
 ```
 
-安装完成后即可在 Antigravity 桌面端的 **插件 (Plugins) → 已安装 (Installed)** 中看到 **Office 本地预览**（若界面未及时刷新，重启一次桌面端即可）。
+Then check **Plugins → Installed** in the Antigravity desktop app to confirm **Office & HTML Local Preview** is enabled. If direct file clicks still open the raw editor, restart the Antigravity desktop app once to refresh the file-handler cache.
 
-> **说明**：仓库已附带打包好的单文件前端 `ui/app.html`，**普通用户无需运行 `npm install` 或 `pip install`**。
+### Windows (Manual Copy)
 
-### 可选：开启高保真排版渲染
+1. Install **Python 3.9+** and ensure it is on `PATH`.
+2. Copy `plugin.json`, `mcp_config.json`, `server/`, `ui/`, `skills/`, and `assets/` into `%USERPROFILE%\.gemini\config\plugins\office-preview\`.
+3. If your shell provides `python` instead of `python3`, edit `"command": "python3"` in `mcp_config.json` to `"command": "python"`.
+4. Restart Antigravity.
 
-- **macOS**：`brew install --cask libreoffice`（PDF 转图使用系统自带 Swift PDFKit，无需额外安装）
-- **Ubuntu / Debian**：`sudo apt install libreoffice poppler-utils`
-- **Windows**：安装 LibreOffice 并将其 `program` 目录加入 `PATH`；若命令行只有 `python` 而没有 `python3`，可将 `mcp_config.json` 中的 `"command"` 改为 `"python"` 并手动复制到 `%USERPROFILE%\.gemini\config\plugins\office-preview\`。
+### Optional: High-Fidelity Office Rendering
 
-## 开发与重新打包 UI
-
-如果你修改了 `web/src/` 中的界面源码：
-
-```bash
-cd web
-npm install
-npm run build   # 使用 esbuild 打包生成单文件 ../ui/app.html
-```
-
-运行测试：
-
-```bash
-python3 -m unittest discover -s tests -v
-```
-
-## 目录结构
-
-```text
-office-preview-plugin/
-├── plugin.json                    # Antigravity 插件清单
-├── mcp_config.json                # MCP 服务配置（使用 ${PLUGIN_ROOT} 与 ${PLUGIN_DATA}）
-├── server/office_preview_server.py# 纯 Python 标准库 stdio MCP 服务
-├── ui/app.html                    # 预打包单文件 MCP App 前端（@modelcontextprotocol/ext-apps）
-├── web/                           # 前端源码与 esbuild 构建脚本
-├── skills/office-preview/SKILL.md # 引导 Agent 自动调用预览工具的技能说明
-├── assets/logo.svg                # 插件图标
-├── tests/test_server.py           # 协议、解析与安全边界单测
-├── install.sh                     # 安装到 ~/.gemini/config/plugins/office-preview/
-└── LICENSE                        # MIT License
-```
-
-## 开源与安全说明
-
-本仓库不包含任何个人路径、密钥、Token、私有数据或业务资料；可安全公开至 GitHub 并以 MIT 协议分发。
+- **macOS**: `brew install --cask libreoffice` (uses built-in Swift PDFKit — nothing else needed)
+- **Ubuntu / Debian**: `sudo apt install libreoffice poppler-utils`
+- **Windows**: Install LibreOffice and add its `program` folder to `PATH`.
 
 ---
 
-## English Summary
+## Development & Tests
 
-**office-preview-plugin** is a lightweight, privacy-first **Google Antigravity** MCP App plugin for previewing local Office documents (`.pptx`, `.ppt`, `.odp`, `.docx`, `.doc`, `.odt`, `.xlsx`, `.xlsm`, `.ods`, `.csv`, `.tsv`) directly inside the Antigravity side pane.
+Only needed if you modify `web/src/` or `server/office_preview_server.py`:
 
-- **Zero external Python dependencies** (Python 3.9+ stdlib only) and **pre-bundled single-file UI** (`ui/app.html`) built with `@modelcontextprotocol/ext-apps`.
-- **Dual-mode preview**: High-fidelity rendered slide/page images via LibreOffice + native PDF backend (macOS Swift PDFKit / `pdftoppm` / PyMuPDF / pypdfium2), plus instant pure-Python text/spreadsheet fallback.
-- **Strict local sandbox**: No network access (empty CSP), `shell=False`, extension/realpath allowlist, XSS-safe DOM rendering, and per-page lazy loading.
-- **Install**: Run `./install.sh` to copy the runtime bundle into `~/.gemini/config/plugins/office-preview/`.
-- **License**: MIT.
+```bash
+# Rebuild single-file UI bundle (ui/app.html)
+cd web && npm install && npm run build && cd ..
+
+# Run unit & MCP protocol tests
+python3 -m unittest discover -s tests -v
+
+# Strict Antigravity plugin validation
+agy plugin validate --strict .
+```
+
+## Repository Layout
+
+```text
+office-preview-plugin/
+├── plugin.json                      # Antigravity plugin manifest
+├── mcp_config.json                  # MCP server config (${PLUGIN_ROOT} / ${PLUGIN_DATA})
+├── server/office_preview_server.py  # Pure-Python stdlib stdio MCP server
+├── ui/app.html                      # Pre-bundled single-file MCP App frontend
+├── web/                             # Frontend source & esbuild build script
+├── skills/office-preview/SKILL.md   # Skill guidance for agent invocations
+├── assets/                          # Logo SVG, demo GIF, screenshots & social preview
+├── tests/test_server.py             # Unit, parser, sandbox & protocol tests
+├── install.sh                       # Local installer (~/.gemini/config/plugins/office-preview/)
+├── README.zh-CN.md                  # Full Simplified Chinese documentation
+└── LICENSE                          # MIT License
+```
+
+## Security & Open-Source Notice
+
+This repository contains no personal paths, tokens, credentials, or private data. It is distributed under the [MIT License](LICENSE).
