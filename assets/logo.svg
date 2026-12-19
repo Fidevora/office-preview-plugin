@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Office Preview">
+  <rect x="14" y="14" width="100" height="100" rx="22" fill="#FFF3E4" stroke="#D96B27" stroke-width="5"/>
+  <!-- Back sheet (Spreadsheet hint) -->
+  <rect x="44" y="28" width="52" height="62" rx="8" fill="#E8F3E6" stroke="#2E6B30" stroke-width="4"/>
+  <path d="M55 46h30M55 58h30M55 70h20M70 46v24" stroke="#2E6B30" stroke-width="3.5" stroke-linecap="round" opacity="0.85"/>
+  <!-- Front slide/doc sheet (Presentation hint) -->
+  <rect x="30" y="40" width="56" height="58" rx="9" fill="#FFFEFC" stroke="#C25B1E" stroke-width="4.5"/>
+  <rect x="41" y="51" width="34" height="18" rx="4" fill="#FFE1C2" stroke="#D96B27" stroke-width="3"/>
+  <path d="M41 79h32M41 88h22" stroke="#634E40" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Preview magnifier badge -->
+  <circle cx="88" cy="86" r="14" fill="#D96B27" stroke="#FFFEFC" stroke-width="4"/>
+  <circle cx="86" cy="84" r="5" fill="none" stroke="#FFFEFC" stroke-width="3"/>
+  <path d="M90 88l5 5" stroke="#FFFEFC" stroke-width="3" stroke-linecap="round"/>
+</svg>
